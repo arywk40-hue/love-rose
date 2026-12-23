@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070306">
+<title>22,000 little I love yous</title>
+<meta name="claude:search" content="A single 3D rose drawn entirely from tiny lines of text reading I love you in over a hundred languages. The petals open on load, the rose turns slowly and can be dragged around; tapping makes it bloom again. Dark, romantic, minimal page with one caption, like a hand-made digital love letter or generative text art flower.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070306;--ink:#f6e8ef;--pink:#f2a6c8;--muted:#a48b98}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:15px/1.5 Manrope,system-ui,sans-serif}
+body{background:radial-gradient(ellipse 60% 45% at 50% 36%,#3a0d24 0%,#16050e 55%,var(--bg) 100%)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.ui{position:fixed;pointer-events:none;z-index:2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A rose made of the words I love you, slowly turning"></canvas>
+
+<style>
+.top{top:max(22px,env(safe-area-inset-top));left:24px}
+.top b{display:block;font:600 clamp(40px,7vw,64px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em}
+.top span{display:block;margin-top:6px;font-size:14px;color:#d9bccb}
+.bottom{left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));text-align:center;padding:0 18px}
+.bottom h1{margin:0;font:500 clamp(28px,5.2vw,48px)/1.08 'Cormorant Garamond',Georgia,serif}
+.bottom h1 em{color:var(--pink)}
+#ph{margin-top:10px;min-height:24px;font:italic 500 19px 'Cormorant Garamond',Georgia,serif;color:#e7c2d4;transition:opacity .6s}
+#ph small{font:400 13px Manrope,sans-serif;color:var(--muted);font-style:normal;margin-left:6px}
+#hint{margin-top:8px;font-size:13px;color:var(--muted);transition:opacity 1.2s}
+#fb{display:none;position:fixed;inset:0;align-items:center;justify-content:center;font:500 34px 'Cormorant Garamond',serif;color:var(--pink)}
+</style>
+<div class="ui top"><b>22,000</b><span>times “I love you” · <i id="nl">120</i> languages</span></div>
+<div class="ui bottom">
+  <h1>i wrote <em>“i love you”</em> 22,000 times</h1>
+  <div id="ph"></div>
+  <div id="hint">drag to turn · tap to bloom again</div>
+</div>
+<div id="fb">for you, always.</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const L=[['English','I love you'],['French',"Je t'aime"],['Spanish','Te amo'],['Mandarin','我爱你'],['Hindi','मैं तुमसे प्यार करता हूँ'],['Arabic','أحبك'],['Bengali','আমি তোমাকে ভালোবাসি'],['Portuguese','Eu te amo'],['Russian','Я тебя люблю'],['Urdu','میں تم سے محبت کرتا ہوں'],['German','Ich liebe dich'],['Japanese','愛してる'],['Telugu','నేను నిన్ను ప్రేమిస్తున్నాను'],['Punjabi','ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ'],['Filipino','Mahal kita'],['Turkish','Seni seviyorum'],['Cantonese','我愛你'],['Vietnamese','Anh yêu em'],['Marathi','मी तुझ्यावर प्रेम करतो'],['Korean','사랑해'],['Malay','Saya cinta padamu'],['Tamil','நான் உன்னை காதலிக்கிறேன்'],['Italian','Ti amo'],['Egyptian Arabic','بحبك'],['Hausa','Ina son ka'],['Persian','دوستت دارم'],['Thai','ฉันรักคุณ'],['Gujarati','હું તને પ્રેમ કરું છું'],['Bhojpuri','हम तोहरा से प्यार करीला'],['Kannada','ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ'],['Polish','Kocham cię'],['Ukrainian','Я тебе кохаю'],['Yoruba','Mo nífẹ̀ẹ́ rẹ'],['Indonesian','Aku cinta kamu'],['Sundanese','Abdi bogoh ka anjeun'],['Pashto','زه تا سره مينه لرم'],['Malayalam','ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു'],['Oromo','Sin jaalladha'],['Odia','ମୁଁ ତୁମକୁ ଭଲ ପାଏ'],['Maithili','हम अहाँसँ प्रेम करैत छी'],['Burmese','မင်းကိုချစ်တယ်'],['Amharic','እወድሃለሁ'],['Moroccan Arabic','كنبغيك'],['Sindhi','مان توسان پيار ڪريان ٿو'],['Igbo','A hụrụ m gị n’anya'],['Cebuano','Gihigugma tika'],['Uzbek','Men seni sevaman'],['Dutch','Ik hou van jou'],['Malagasy','Tiako ianao'],['Nepali','म तिमीलाई माया गर्छु'],['Romanian','Te iubesc'],['Azerbaijani','Səni sevirəm'],['Kansai Japanese','好きやで'],['Sinhala','මම ඔයාට ආදරෙයි'],['Khmer','ខ្ញុំស្រឡាញ់អ្នក'],['Somali','Waan ku jeclahay'],['Swahili','Nakupenda'],['Twi','Me dɔ wo'],['Assamese','মই তোমাক ভাল পাওঁ'],['Bambara',"N b'i fɛ"],['Bavarian','I mog di'],['Greek',"Σ' αγαπώ"],['Chewa','Ndimakukonda'],['Haitian Creole','Mwen renmen ou'],['Kazakh','Мен сені жақсы көремін'],['Kinyarwanda','Ndagukunda'],['Serbian','Волим те'],['Zulu','Ngiyakuthanda'],['Luganda','Nkwagala'],['Shona','Ndinokuda'],['Catalan',"T'estimo"],['Czech','Miluji tě'],['Ilocano','Ay-ayaten ka'],['Lingala','Nalingi yo'],['Uyghur','مەن سىزنى سۆيىمەن'],['Hungarian','Szeretlek'],['Swedish','Jag älskar dig'],['Hiligaynon','Palangga ta ka'],['Hebrew','אני אוהב אותך'],['Bulgarian','Обичам те'],['Kikuyu','Nĩngũkwenda'],['Tajik','Ман туро дӯст медорам'],['Tswana','Ke a go rata'],['Xhosa','Ndiyakuthanda'],['Albanian','Të dua'],['Krio','A lɛk yu'],['Quechua','Munakuyki'],['Afrikaans','Ek is lief vir jou'],['Ewe','Melɔ̃wò'],['Lao','ຂ້ອຍຮັກເຈົ້າ'],['Tsonga','Ndza ku rhandza'],['Turkmen','Men seni söýýärin'],['Guarani','Rohayhu'],['Kurdish','خۆشم دەوێیت'],['Danish','Jeg elsker dig'],['Norwegian','Jeg elsker deg'],['Finnish','Minä rakastan sinua'],['Estonian','Ma armastan sind'],['Latvian','Es tevi mīlu'],['Lithuanian','Aš tave myliu'],['Slovak','Ľúbim ťa'],['Slovenian','Ljubim te'],['Croatian','Volim te'],['Macedonian','Те сакам'],['Georgian','მიყვარხარ'],['Armenian','Ես քեզ սիրում եմ'],['Mongolian','Би чамд хайртай'],['Icelandic','Ég elska þig'],['Irish','Is breá liom thú'],['Welsh','Rwy’n dy garu di'],['Scottish Gaelic','Tha gaol agam ort'],['Basque','Maite zaitut'],['Galician','Quérote'],['Maltese','Inħobbok'],['Esperanto','Mi amas vin'],['Latin','Te amo'],['Hawaiian','Aloha au iā ʻoe'],['Māori','Aroha ahau ki a koe'],['Samoan',"Ou te alofa ia te oe"],['Javanese','Aku tresna marang kowe']];
+document.getElementById('nl').textContent=L.length;
+
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=document.getElementById('c');
+let R;
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}
+catch(e){document.getElementById('fb').style.display='flex';cv.style.display='none'}
+if(R){
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputColorSpace=THREE.SRGBColorSpace;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const AN=Math.min(8,R.capabilities.getMaxAnisotropy());
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,.1,100);
+const ctl=new OrbitControls(cam,cv);
+ctl.enableDamping=true;ctl.dampingFactor=.06;ctl.enablePan=false;
+ctl.minDistance=4;ctl.maxDistance=18;ctl.minPolarAngle=.55;ctl.maxPolarAngle=1.95;
+ctl.autoRotate=!RM;ctl.autoRotateSpeed=.55;
+const TGT=new THREE.Vector3(0,-1.05,0);ctl.target.copy(TGT);
+
+scene.add(new THREE.HemisphereLight(0xffd6e8,0x1d3a2c,.9));
+const key=new THREE.DirectionalLight(0xffe0ee,2.2);key.position.set(-3,6,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0xff5fa8,1.6);rim.position.set(3,2,-5);scene.add(rim);
+const fill=new THREE.PointLight(0xff9cc8,6,8,1.5);fill.position.set(0,1.6,2.2);scene.add(fill);
+
+// phrase stream for textures
+let k0=0;
+const stream=n=>{let s='';while(s.length<n){s+=L[k0%L.length][1]+'  ·  ';k0+=7}return s};
+
+function petalPath(c,W,H){
+  c.beginPath();c.moveTo(W/2,H);
+  c.bezierCurveTo(W*.16,H*.86,-W*.03,H*.44,W*.1,H*.17);
+  c.bezierCurveTo(W*.22,H*-.01,W*.42,H*.02,W*.5,H*.065);
+  c.bezierCurveTo(W*.58,H*.02,W*.78,H*-.01,W*.9,H*.17);
+  c.bezierCurveTo(W*1.03,H*.44,W*.84,H*.86,W/2,H);c.closePath();
+}
+function leafPath(c,W,H){
+  c.beginPath();c.moveTo(W/2,H);
+  c.bezierCurveTo(W*.02,H*.72,W*.06,H*.26,W/2,0);
+  c.bezierCurveTo(W*.94,H*.26,W*.98,H*.72,W/2,H);c.closePath();
+}
+function tex(kind,hue){
+  const W=512,H=1024,cn=document.createElement('canvas');cn.width=W;cn.height=H;
+  const c=cn.getContext('2d');
+  const pink=kind==='petal';
+  (pink?petalPath:leafPath)(c,W,H);
+  const g=c.createLinearGradient(0,H,0,0);
+  if(pink){g.addColorStop(0,`hsl(${hue},70%,6%)`);g.addColorStop(.55,`hsl(${hue},62%,14%)`);g.addColorStop(1,`hsl(${hue},58%,20%)`)}
+  else{g.addColorStop(0,'#04140c');g.addColorStop(1,'#0b2a1b')}
+  c.fillStyle=g;c.fill();c.save();c.clip();
+  const step=pink?7:8;
+  for(let x=-2,i=0;x<W+4;x+=step,i++){
+    c.save();c.translate(x+(i%2)*1.5,H+4);c.rotate(-Math.PI/2+(kind==='leaf'?(x<W/2?-.5:.5):0));
+    const tg=c.createLinearGradient(0,0,H,0);
+    if(pink){tg.addColorStop(0,`hsla(${hue},70%,32%,.85)`);tg.addColorStop(.45,`hsl(${hue},72%,62%)`);tg.addColorStop(1,`hsl(${hue+6},95%,86%)`)}
+    else{tg.addColorStop(0,'#1f6a46');tg.addColorStop(1,'#7fd3a4')}
+    c.fillStyle=tg;c.globalAlpha=.72+Math.random()*.28;
+    c.font=`${pink?600:500} ${pink?(i%4?7:8):8}px system-ui,"Noto Sans",sans-serif`;
+    c.fillText(stream(260),-Math.random()*40,0);c.restore();
+  }
+  // soft shadow at base, glow at rim
+  const sh=c.createLinearGradient(0,H,0,H*.55);sh.addColorStop(0,'rgba(0,0,0,.75)');sh.addColorStop(1,'rgba(0,0,0,0)');
+  c.globalAlpha=1;c.fillStyle=sh;c.fillRect(0,0,W,H);c.restore();
+  (pink?petalPath:leafPath)(c,W,H);c.lineWidth=5;
+  c.strokeStyle=pink?`hsla(${hue+5},95%,82%,.55)`:'rgba(140,220,175,.45)';c.stroke();
+  if(!pink){c.beginPath();c.moveTo(W/2,H);c.lineTo(W/2,8);c.lineWidth=4;c.strokeStyle='rgba(150,230,185,.6)';c.stroke()}
+  const t=new THREE.CanvasTexture(cn);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=AN;return t;
+}
+const mat=(t,e)=>new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:e,roughness:.78,metalness:0,side:THREE.DoubleSide,alphaTest:.5});
+const petalMats=[332,336,340,344,348].map(h=>mat(tex('petal',h),.42));
+const leafMat=mat(tex('leaf'),.3);
+
+const NU=24,NV=14;
+function grid(){
+  const n=(NU+1)*(NV+1),uv=new Float32Array(n*2),ix=[];
+  for(let i=0;i<=NU;i++)for(let j=0;j<=NV;j++){const k=i*(NV+1)+j;uv[k*2]=j/NV;uv[k*2+1]=i/NU}
+  for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=a+NV+1;ix.push(a,b,a+1,b,b+1,a+1)}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(ix);return g;
+}
+const mix=(a,b,t)=>a+(b-a)*t;
+function shape(g,s,t){
+  const P=g.attributes.position.array,ds=s.L/NU,sp=Math.sin(s.phi),cp=Math.cos(s.phi);
+  const th=mix(s.c[0],s.o[0],t),bd=mix(s.c[1],s.o[1],t),cup=mix(s.c[2],s.o[2],t),bk=mix(s.c[3],s.o[3],t),eb=mix(s.c[4],s.o[4],t);
+  let y=0,z=0,k=0;
+  for(let i=0;i<=NU;i++){
+    const u=i/NU,a=th+bd*u*u+bk*Math.max(0,u-.55)**2*5;
+    if(i){y+=Math.cos(a)*ds;z+=Math.sin(a)*ds}
+    const ny=-Math.sin(a),nz=Math.cos(a);
+    for(let j=0;j<=NV;j++,k+=3){
+      const v=j/NV*2-1,off=(-cup*v*v*(.35+.65*u)+eb*Math.abs(v)**3*u*u)*s.W;
+      const x=v*s.W*(1-.18*cup*v*v),r=s.r+z+nz*off,yy=s.y0+y+ny*off;
+      P[k]=cp*x+sp*r+s.b[0];P[k+1]=yy+s.b[1];P[k+2]=-sp*x+cp*r+s.b[2];
+    }
+  }
+  g.attributes.position.needsUpdate=true;g.computeVertexNormals();
+}
+
+const flower=new THREE.Group();scene.add(flower);
+const petals=[],N=34;
+for(let i=0;i<N;i++){
+  const p=i/(N-1);
+  const s={p,phi:i*2.39996+(Math.random()-.5)*.15,L:.55+1.15*p**.8,W:.3+.5*p,r:.015+.11*p,y0:-.06*p,b:[0,0,0],
+    c:[-.12+.3*p,.12,.95,0,0],
+    o:[.04+1.08*p**1.35,.22+.62*p,.88-.58*p,1.5*p*p,.7*p*p]};
+  const g=grid(),m=new THREE.Mesh(g,petalMats[Math.min(4,Math.floor((1-p)*5))]);
+  m.renderOrder=i;flower.add(m);petals.push({g,s});
+}
+// sepals
+for(let i=0;i<5;i++){
+  const s={phi:i*1.2566+.3,L:.75,W:.13,r:.06,y0:-.13,b:[0,0,0],c:[2.05,.35,.25,0,.1],o:[2.05,.35,.25,0,.1]};
+  const g=grid();shape(g,s,1);flower.add(new THREE.Mesh(g,leafMat));
+}
+const hip=new THREE.Mesh(new THREE.SphereGeometry(.17,24,16),new THREE.MeshStandardMaterial({color:0x1d5a3c,roughness:.8}));
+hip.scale.set(1,.8,1);hip.position.y=-.2;flower.add(hip);
+
+// stem
+const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-.2,0),new THREE.Vector3(-.07,-1.4,.02),new THREE.Vector3(.08,-2.8,-.02),new THREE.Vector3(.02,-4.4,0)]);
+const stc=document.createElement('canvas');stc.width=1024;stc.height=64;
+{const c=stc.getContext('2d');c.fillStyle='#08200f';c.fillRect(0,0,1024,64);c.font='600 7px system-ui,sans-serif';
+ for(let y=6;y<66;y+=7){c.fillStyle=`hsl(${145+Math.random()*10},45%,${34+Math.random()*16}%)`;c.fillText(stream(300),-Math.random()*30,y)}}
+const stt=new THREE.CanvasTexture(stc);stt.colorSpace=THREE.SRGBColorSpace;stt.wrapS=stt.wrapT=THREE.RepeatWrapping;stt.repeat.set(3,1);stt.anisotropy=AN;
+const stem=new THREE.Mesh(new THREE.TubeGeometry(curve,80,.05,12),new THREE.MeshStandardMaterial({map:stt,emissiveMap:stt,emissive:0xffffff,emissiveIntensity:.3,roughness:.8}));
+flower.add(stem);
+// leaves
+[[.36,.5],[.6,3.7],[.47,2.2]].forEach(([t,phi],i)=>{
+  const q=curve.getPoint(t),sz=i===2?.65:1;
+  const s={phi,L:1.25*sz,W:.44*sz,r:.03,y0:0,b:[q.x,q.y,q.z],c:[.95,.7,.35,.5,.25],o:[.95,.7,.35,.5,.25]};
+  const g=grid();shape(g,s,1);flower.add(new THREE.Mesh(g,leafMat));
+});
+
+// floating motes
+const MC=260,mp=new Float32Array(MC*3);
+for(let i=0;i<MC;i++){mp[i*3]=(Math.random()-.5)*9;mp[i*3+1]=-5+Math.random()*8;mp[i*3+2]=(Math.random()-.5)*6}
+const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.BufferAttribute(mp,3));
+scene.add(new THREE.Points(mg,new THREE.PointsMaterial({color:0xff9cc8,size:.03,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false})));
+
+// bloom
+let bt=RM?99:0;
+const ease=x=>x<0?0:x>1?1:1-(1-x)**3;
+const bloom=()=>petals.forEach(({g,s})=>shape(g,s,ease((bt-.7*(1-s.p))/2.6)));
+bloom();
+
+function fit(){
+  const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;
+  const f=Math.tan(THREE.MathUtils.degToRad(17.5))*2,d=Math.max(6.9/f,4.1/(f*cam.aspect));
+  cam.position.set(TGT.x,TGT.y+d*.3,d);cam.updateProjectionMatrix();ctl.update();
+}
+fit();addEventListener('resize',fit);
+
+// tap (not drag) re-blooms
+let down=null;
+cv.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY,t:performance.now()});
+cv.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&performance.now()-down.t<350&&!RM)bt=0;down=null});
+
+const clk=new THREE.Clock();
+R.setAnimationLoop(()=>{
+  const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
+  if(bt<4){bt+=dt;bloom()}
+  if(!RM){flower.position.y=Math.sin(t*.7)*.03;
+    for(let i=0;i<MC;i++){mp[i*3+1]+=dt*.08;if(mp[i*3+1]>3)mp[i*3+1]=-5}mg.attributes.position.needsUpdate=true}
+  ctl.update();R.render(scene,cam);
+});
+}
+
+// phrase ticker
+const ph=document.getElementById('ph');let pi=0;
+const show=()=>{const[l,w]=L[pi%L.length];ph.style.opacity=0;setTimeout(()=>{ph.textContent=w;const s=document.createElement('small');s.textContent=l;ph.appendChild(s);ph.style.opacity=1},RM?0:500);pi+=1};
+show();setInterval(()=>{if(!document.hidden)show()},2800);
+setTimeout(()=>document.getElementById('hint').style.opacity=0,6000);
+}
+</script>
+</body>
+</html>
